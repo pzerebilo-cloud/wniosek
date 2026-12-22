@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Wniosek o udzielenie zgody na randkę">
+    <meta property="og:description" content="Pismo urzędowe do rozpatrzenia. Prosimy o wydanie decyzji.">
+    <title>Wniosek o udzielenie zgody na randkę — Natalia Konarska</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display (szeryfowa do nagłówków), Inter (czytelna do treści), Dancing Script (podpis odręczny) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Inter"', 'system-ui', 'sans-serif'],
+                        signature: ['"Dancing Script"', 'cursive'],
+                    },
+                    colors: {
+                        paper: '#F9F7F2',
+                        ink: '#1A2433',
+                        navy: '#0F243D',
+                        gold: '#9E7E38',
+                        stampRed: '#9B2C2C',
+                        stampGreen: '#1E6049',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #EAE6DF;
+            background-image: radial-gradient(#d5cfc4 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            color: #1A2433;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtelna faktura papieru na dokumencie */
+        .document-sheet {
+            background-color: #F9F7F2;
+            box-shadow: 0 20px 45px -12px rgba(15, 36, 61, 0.14), 0 4px 12px rgba(15, 36, 61, 0.06);
+            position: relative;
+        }
+
+        /* Animacja pieczątki */
+        @keyframes stampSlam {
+            0% {
+                opacity: 0;
+                transform: scale(2.2) rotate(-22deg);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(0.95) rotate(-11deg);
+            }
+            80% {
+                transform: scale(1.03) rotate(-12deg);
+            }
+            100% {
+                opacity: 0.92;
+                transform: scale(1) rotate(-12deg);
+            }
+        }
+
+        .stamp-animated {
+            animation: stampSlam 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Stylizacja kafelków wyboru decyzji */
+        .decision-card input:checked + .card-inner {
+            border-color: #0F243D;
+            background-color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(15, 36, 61, 0.12);
+        }
+
+        .decision-card input:checked + .card-inner .radio-dot {
+            border-color: #0F243D;
+            background-color: #0F243D;
+            box-shadow: inset 0 0 0 3px #ffffff;
+        }
+
+        .decision-card.opt-yes input:checked + .card-inner {
+            border-color: #1E6049;
+            background-color: #F2F9F6;
+        }
+        .decision-card.opt-yes input:checked + .card-inner .radio-dot {
+            border-color: #1E6049;
+            background-color: #1E6049;
+        }
+
+        .decision-card.opt-cond input:checked + .card-inner {
+            border-color: #9E7E38;
+            background-color: #FBF8F0;
+        }
+        .decision-card.opt-cond input:checked + .card-inner .radio-dot {
+            border-color: #9E7E38;
+            background-color: #9E7E38;
+        }
+
+        .decision-card.opt-no input:checked + .card-inner {
+            border-color: #9B2C2C;
+            background-color: #FDF3F3;
+        }
+        .decision-card.opt-no input:checked + .card-inner .radio-dot {
+            border-color: #9B2C2C;
+            background-color: #9B2C2C;
+        }
+
+        /* Canvas dla konfetti */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen py-4 px-3 sm:py-10 sm:px-6 flex justify-center items-start">
+
+    <!-- Canvas do subtelnego konfetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Główny arkusz dokumentu -->
+    <main class="document-sheet w-full max-w-2xl rounded-xl sm:rounded-2xl border border-[#DFD8C8] overflow-hidden relative">
+        
+        <!-- Ozdobny górny pasek urzędowy -->
+        <div class="h-1.5 w-full bg-gradient-to-r from-navy via-gold to-navy"></div>
+
+        <!-- Zawartość dokumentu -->
+        <div class="p-5 sm:p-10 md:p-12 relative">
+
+            <!-- Dekoracyjna pieczątka urzędowa z boku (widoczna subtelnie w rogu) -->
+            <div class="hidden sm:flex flex-col items-center justify-center w-24 h-24 rounded-full border-2 border-dashed border-navy/25 text-navy/35 text-[9px] font-bold uppercase tracking-widest text-center p-2 rotate-[-14deg] absolute top-14 right-8 select-none pointer-events-none">
+                <span class="border-b border-navy/20 pb-0.5 mb-0.5">WPŁYNĘŁO</span>
+                <span class="text-[11px] font-serif">22.12.2026</span>
+                <span class="border-t border-navy/20 pt-0.5 mt-0.5">POZNAŃ</span>
+            </div>
+
+            <!-- Nagłówek z miejscowością i datą -->
+            <header class="mb-7 sm:mb-9">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 border-b border-[#DCD5C5] pb-4 mb-6">
+                    <div class="flex items-center gap-2.5">
+                        <!-- Małe logo/godło SVG -->
+                        <svg class="w-6 h-6 text-navy flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M12 8.5c-.8-1-2.5-.8-2.8.6-.3 1.3.9 2.4 2.8 3.9 1.9-1.5 3.1-2.6 2.8-3.9-.3-1.4-2-1.6-2.8-.6z" fill="#9E7E38" stroke="#9E7E38"/>
+                        </svg>
+                        <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy/80">
+                            Dokument Oficjalny • Klauzula: Prywatne
+                        </span>
+                    </div>
+                    <p class="text-sm font-medium text-ink/85 sm:text-right">
+                        Poznań, dnia 22 grudnia 2026 r.
+                    </p>
+                </div>
+
+                <!-- Strony wniosku (Wnioskodawca / Adresatka) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 text-sm">
+                    <!-- Wnioskodawca -->
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.15em] text-navy/55 mb-1">Wnioskodawca</p>
+                        <p class="font-semibold text-base text-navy">Przemysław Żerebiło</p>
+                        <p class="text-ink/75 italic mt-0.5">Status: Wnioskodawca / Kandydat na randkę</p>
+                    </div>
+
+                    <!-- Adresatka -->
+                    <div class="sm:text-right sm:pt-4 border-t border-dashed border-[#DCD5C5] pt-4 sm:border-t-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.15em] text-navy/55 mb-1">Adresatka</p>
+                        <p class="font-semibold text-base text-navy">Szanowna Pani Natalia Konarska</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tytuł wniosku -->
+            <section class="text-center bg-white/70 border border-[#DFD8C8] rounded-xl py-5 px-4 sm:px-8 mb-7 sm:mb-8">
+                <h1 class="font-serif text-2xl sm:text-3xl font-bold tracking-[0.12em] text-navy mb-2">
+                    WNIOSEK
+                </h1>
+                <p class="font-serif text-sm sm:text-base text-ink/90 leading-snug max-w-md mx-auto">
+                    o udzielenie zgody na odbycie spotkania o charakterze romantyczno-towarzyskim (dalej: „Randka”)
+                </p>
+            </section>
+
+            <!-- Treść główna -->
+            <article class="space-y-6 text-[14.5px] sm:text-[15px] leading-relaxed text-ink/90">
+                <p class="indent-0 sm:indent-6 text-left sm:text-justify">
+                    Niniejszym zwracam się z uprzejmą prośbą o pozytywne rozpatrzenie mojego wniosku i wyrażenie zgody na wspólne wyjście w celu realizacji tzw. Randki w dogodnym dla Pani terminie.
+                </p>
+
+                <!-- 1. Uzasadnienie wniosku -->
+                <div>
+                    <h2 class="font-serif text-base sm:text-lg font-bold text-navy border-b border-[#DCD5C5] pb-1.5 mb-3">
+                        1. Uzasadnienie wniosku
+                    </h2>
+                    <p class="mb-2.5 text-left sm:text-justify">
+                        Swoją prośbę motywuję wyjątkowo wysokim poziomem sympatii do Adresatki niniejszego pisma, ponadprzeciętną kulturą osobistą wnioskodawcy oraz niepodważalnym faktem, że wspólne spędzenie czasu może przynieść obopólne korzyści w postaci:
+                    </p>
+                    <ul class="space-y-2 pl-5 list-disc marker:text-gold">
+                        <li>poprawy nastroju i ogólnego dobrostanu psychicznego obu Stron,</li>
+                        <li>odbycia interesującej rozmowy na tematy dowolne (w tym również istotne),</li>
+                        <li>spożycia napojów lub posiłku o wysokiej wartości smakowej (koszty reprezentacyjne w całości pozostają po stronie Wnioskodawcy).</li>
+                    </ul>
+                </div>
+
+                <!-- 2. Proponowane warunki realizacji -->
+                <div>
+                    <h2 class="font-serif text-base sm:text-lg font-bold text-navy border-b border-[#DCD5C5] pb-1.5 mb-3">
+                        2. Proponowane warunki realizacji
+                    </h2>
+                    <div class="rounded-xl border border-[#DFD8C8] overflow-hidden bg-white/60">
+                        <dl class="divide-y divide-[#DFD8C8] text-sm">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3.5 sm:px-4 gap-1">
+                                <dt class="font-semibold text-navy">Termin</dt>
+                                <dd class="sm:col-span-2 text-ink/90 font-medium">28.12</dd>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3.5 sm:px-4 gap-1">
+                                <dt class="font-semibold text-navy">Czas trwania</dt>
+                                <dd class="sm:col-span-2 text-ink/90">od ok. 2 godzin (z możliwością bezterminowego przedłużenia na wniosek obu Stron)</dd>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 p-3.5 sm:px-4 gap-1">
+                                <dt class="font-semibold text-navy">Miejsce</dt>
+                                <dd class="sm:col-span-2 text-ink/90">do wyboru przez Adresatkę (np. kawiarnia / restauracja / kino)</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+
+                <!-- 3. Zapewnienia wnioskodawcy -->
+                <div>
+                    <h2 class="font-serif text-base sm:text-lg font-bold text-navy border-b border-[#DCD5C5] pb-1.5 mb-3">
+                        3. Zapewnienia wnioskodawcy
+                    </h2>
+                    <p class="text-left sm:text-justify">
+                        Zobowiązuję się do terminowego stawiennictwa w wyznaczonym miejscu, nienagannej prezencji, aktywnego słuchania oraz powstrzymania się od nadmiernego sprawdzania telefonu w trakcie trwania spotkania.
+                    </p>
+                </div>
+
+                <!-- Zakończenie -->
+                <div class="pt-2 space-y-3">
+                    <p class="text-left sm:text-justify">
+                        Zwracam się z prośbą o wydanie decyzji w tej sprawie w najbliższym możliwym terminie (w formie ustnej, pisemnej lub za pośrednictwem komunikatora).
+                    </p>
+                    <p class="pt-2">
+                        Z wyrazami szacunku i nadzieją na pozytywną decyzję,
+                    </p>
+                </div>
+
+                <!-- Stylizowany podpis odręczny -->
+                <div class="flex justify-end pt-3 pb-4">
+                    <div class="text-center w-60">
+                        <div class="font-signature text-3xl sm:text-4xl text-navy leading-none pb-1.5 select-none transform -rotate-2">
+                            Przemysław Żerebiło
+                        </div>
+                        <div class="border-t border-dotted border-navy/40 pt-1.5 text-[11px] uppercase tracking-wider text-navy/65">
+                            Przemysław Żerebiło
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- Linia oddzielająca sekcję decyzji -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div class="w-full border-t-2 border-dashed border-[#D3CCB8]"></div>
+                </div>
+                <div class="relative flex justify-center">
+                    <span class="bg-paper px-3 text-[11px] font-bold uppercase tracking-[0.18em] text-navy/60">
+                        Część urzędowa do wypełnienia
+                    </span>
+                </div>
+            </div>
+
+            <!-- Interaktywna sekcja decyzji (WYPEŁNIA ADRESATKA) -->
+            <section id="decision-section" class="bg-white border-2 border-navy/90 rounded-2xl p-5 sm:p-7 shadow-sm relative overflow-hidden">
+                <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-3 mb-5">
+                    <h2 class="font-serif text-base sm:text-lg font-bold text-navy uppercase tracking-wide">
+                        Wypełnia Adresatka (Decyzja)
+                    </h2>
+                    <span class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-paper text-navy/70 border border-[#DFD8C8]">
+                        Natalia Konarska
+                    </span>
+                </div>
+
+                <!-- Formularz wyboru decyzji -->
+                <form id="decision-form" class="space-y-3.5">
+                    
+                    <!-- Opcja 1: WYRAŻAM ZGODĘ -->
+                    <label class="decision-card opt-yes block cursor-pointer select-none">
+                        <input type="radio" name="decision" value="WYRAŻAM ZGODĘ" class="sr-only">
+                        <div class="card-inner flex items-start gap-3.5 p-4 rounded-xl border-2 border-[#E2DDD0] bg-[#FAF9F6] transition-all duration-200 hover:border-stampGreen/50">
+                            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border-2 border-navy/35 flex-shrink-0 transition-all duration-200"></span>
+                            <div class="flex-1">
+                                <span class="block font-bold text-sm sm:text-base text-stampGreen tracking-wide">
+                                    WYRAŻAM ZGODĘ
+                                </span>
+                                <span class="block text-xs text-ink/65 mt-0.5">
+                                    Wniosek zostaje rozpatrzony pozytywnie.
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Opcja 2: WYRAŻAM ZGODĘ WARUNKOWĄ -->
+                    <label class="decision-card opt-cond block cursor-pointer select-none">
+                        <input type="radio" name="decision" value="WYRAŻAM ZGODĘ WARUNKOWĄ" class="sr-only">
+                        <div class="card-inner flex items-start gap-3.5 p-4 rounded-xl border-2 border-[#E2DDD0] bg-[#FAF9F6] transition-all duration-200 hover:border-gold/50">
+                            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border-2 border-navy/35 flex-shrink-0 transition-all duration-200"></span>
+                            <div class="flex-1">
+                                <span class="block font-bold text-sm sm:text-base text-[#826629] tracking-wide">
+                                    WYRAŻAM ZGODĘ WARUNKOWĄ
+                                </span>
+                                <span class="block text-xs text-ink/65 mt-0.5">
+                                    Zgoda uzależniona od uwag lub wybranego miejsca.
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Opcja 3: ODMAWIAM -->
+                    <label class="decision-card opt-no block cursor-pointer select-none">
+                        <input type="radio" name="decision" value="ODMAWIAM" class="sr-only">
+                        <div class="card-inner flex items-start gap-3.5 p-4 rounded-xl border-2 border-[#E2DDD0] bg-[#FAF9F6] transition-all duration-200 hover:border-stampRed/50">
+                            <span class="radio-dot mt-0.5 w-5 h-5 rounded-full border-2 border-navy/35 flex-shrink-0 transition-all duration-200"></span>
+                            <div class="flex-1">
+                                <span class="block font-bold text-sm sm:text-base text-stampRed tracking-wide">
+                                    ODMAWIAM
+                                </span>
+                                <span class="block text-xs text-ink/65 mt-0.5">
+                                    Wymaga podania uzasadnienia decyzji.
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+
+                    <!-- Dynamiczne pole tekstowe (pojawia się po wybraniu opcji) -->
+                    <div id="dynamic-input-wrapper" class="hidden pt-2 transition-all duration-300">
+                        <label id="dynamic-input-label" for="decision-note" class="block text-xs font-bold uppercase tracking-wider text-navy/80 mb-1.5">
+                            Uwagi
+                        </label>
+                        <textarea
+                            id="decision-note"
+                            rows="3"
+                            placeholder="Wpisz tutaj..."
+                            class="w-full rounded-xl border border-[#CFC8B8] bg-[#FCFBF8] px-4 py-3 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-navy/25 focus:border-navy transition"
+                        ></textarea>
+                    </div>
+
+                    <!-- Komunikat błędu (zamiast alert()) -->
+                    <div id="form-error" class="hidden rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium px-4 py-2.5">
+                        Proszę najpierw wybrać jedną z trzech decyzji powyżej.
+                    </div>
+
+                    <!-- Przycisk Zatwierdź decyzję -->
+                    <div class="pt-3">
+                        <button
+                            type="submit"
+                            class="w-full py-3.5 px-6 rounded-xl bg-navy hover:bg-[#193558] active:scale-[0.99] text-white font-semibold text-sm sm:text-base tracking-wide shadow-md transition-all duration-200 flex items-center justify-center gap-2"
+                        >
+                            <span>Zatwierdź decyzję</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Podsumowanie decyzji (pojawia się po zatwierdzeniu) -->
+                <div id="decision-summary" class="hidden mt-6 pt-5 border-t-2 border-[#E5E0D5] relative">
+                    
+                    <!-- Stempel / Pieczątka -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-navy/55">
+                                Potwierdzenie rejestracji
+                            </p>
+                            <h3 id="summary-headline" class="font-serif text-xl font-bold text-navy mt-0.5">
+                                Decyzja przyjęta!
+                            </h3>
+                        </div>
+                        <div id="summary-stamp" class="self-start sm:self-center border-2 rounded-lg px-3.5 py-1.5 font-bold text-xs tracking-[0.18em] uppercase stamp-animated">
+                            ZATWIERDZONO
+                        </div>
+                    </div>
+
+                    <!-- Treść podsumowania -->
+                    <div id="summary-card" class="rounded-xl p-4 sm:p-5 border text-sm space-y-2 mb-5">
+                        <p>
+                            <span class="font-semibold text-navy/80">Decyzja:</span>
+                            <span id="summary-decision-text" class="font-bold"></span>
+                        </p>
+                        <p id="summary-note-row" class="hidden">
+                            <span id="summary-note-label" class="font-semibold text-navy/80">Szczegóły:</span>
+                            <span id="summary-note-text" class="italic"></span>
+                        </p>
+                        <p class="text-xs text-ink/60 pt-1">
+                            Zarejestrowano w systemie przez: Natalia Konarska • Termin spotkania: 28.12
+                        </p>
+                    </div>
+
+                    <!-- Przyciski akcji: Kopiuj odpowiedź / Zmień decyzję -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button
+                            id="copy-btn"
+                            type="button"
+                            class="flex-1 py-3.5 px-5 rounded-xl bg-navy hover:bg-[#193558] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+                        >
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="copy-btn-text">Kopiuj odpowiedź do wysłania</span>
+                        </button>
+                        <button
+                            id="reset-btn"
+                            type="button"
+                            class="py-3 px-4 rounded-xl border border-[#CFC8B8] bg-paper hover:bg-[#EFECE4] text-navy font-medium text-sm transition"
+                        >
+                            Zmień decyzję
+                        </button>
+                    </div>
+
+                    <!-- Toast potwierdzający skopiowanie -->
+                    <p id="copy-feedback" class="hidden text-center text-xs font-semibold text-stampGreen mt-3">
+                        Skopiowano! Możesz teraz wkleić odpowiedź w Messengera lub WhatsAppa.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Stopka dokumentu -->
+            <footer class="mt-8 pt-4 border-t border-[#DFD8C8] flex flex-col sm:flex-row justify-between items-center gap-1 text-[11px] text-navy/50 text-center">
+                <span>Wniosek urzędowy • Poznań 2026</span>
+                <span>Sporządzono w jednym egzemplarzu elektronicznym</span>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const form = document.getElementById('decision-form');
+            const radios = document.querySelectorAll('input[name="decision"]');
+            const inputWrapper = document.getElementById('dynamic-input-wrapper');
+            const inputLabel = document.getElementById('dynamic-input-label');
+            const noteInput = document.getElementById('decision-note');
+            const formError = document.getElementById('form-error');
+
+            const summary = document.getElementById('decision-summary');
+            const summaryHeadline = document.getElementById('summary-headline');
+            const summaryStamp = document.getElementById('summary-stamp');
+            const summaryCard = document.getElementById('summary-card');
+            const summaryDecisionText = document.getElementById('summary-decision-text');
+            const summaryNoteRow = document.getElementById('summary-note-row');
+            const summaryNoteLabel = document.getElementById('summary-note-label');
+            const summaryNoteText = document.getElementById('summary-note-text');
+
+            const copyBtn = document.getElementById('copy-btn');
+            const copyBtnText = document.getElementById('copy-btn-text');
+            const copyFeedback = document.getElementById('copy-feedback');
+            const resetBtn = document.getElementById('reset-btn');
+
+            let currentReplyMessage = '';
+
+            // Aktualizacja pola tekstowego przy zmianie opcji
+            radios.forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    formError.classList.add('hidden');
+                    inputWrapper.classList.remove('hidden');
+
+                    if (radio.value === 'WYRAŻAM ZGODĘ') {
+                        inputLabel.textContent = 'Proponowane miejsce (opcjonalnie)';
+                        noteInput.placeholder = 'Np. kawiarnia, restauracja, kino albo „zaskocz mnie”...';
+                    } else if (radio.value === 'WYRAŻAM ZGODĘ WARUNKOWĄ') {
+                        inputLabel.textContent = 'Uwagi / proponowane miejsce';
+                        noteInput.placeholder = 'Wpisz swoje warunki lub propozycję miejsca...';
+                    } else if (radio.value === 'ODMAWIAM') {
+                        inputLabel.textContent = 'Uzasadnienie decyzji';
+                        noteInput.placeholder = 'Wpisz krótkie uzasadnienie odmowy...';
+                    }
+                });
+            });
+
+            // Obsługa zatwierdzenia decyzji
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const selected = document.querySelector('input[name="decision"]:checked');
+
+                if (!selected) {
+                    formError.classList.remove('hidden');
+                    return;
+                }
+
+                const decision = selected.value;
+                const note = noteInput.value.trim();
+
+                // Ukrycie formularza i pokazanie podsumowania
+                form.classList.add('hidden');
+                summary.classList.remove('hidden');
+                copyFeedback.classList.add('hidden');
+                copyBtnText.textContent = 'Kopiuj odpowiedź do wysłania';
+
+                // Reset animacji pieczątki
+                summaryStamp.classList.remove('stamp-animated');
+                void summaryStamp.offsetWidth;
+                summaryStamp.classList.add('stamp-animated');
+
+                summaryDecisionText.textContent = decision;
+
+                if (decision === 'WYRAŻAM ZGODĘ') {
+                    summaryHeadline.textContent = 'Decyzja przyjęta! Do zobaczenia 28.12.';
+                    summaryStamp.textContent = 'ZATWIERDZONO';
+                    summaryStamp.className = 'self-start sm:self-center border-2 border-stampGreen text-stampGreen bg-stampGreen/5 rounded-lg px-3.5 py-1.5 font-bold text-xs tracking-[0.18em] uppercase stamp-animated';
+                    summaryCard.className = 'rounded-xl p-4 sm:p-5 border border-stampGreen/30 bg-[#F2F9F6] text-sm space-y-2 mb-5';
+                    summaryDecisionText.className = 'font-bold text-stampGreen';
+                    summaryNoteLabel.textContent = 'Proponowane miejsce: ';
+
+                    currentReplyMessage = note
+                        ? `Decyzja w sprawie wniosku o randkę (28.12): WYRAŻAM ZGODĘ! Proponowane miejsce: ${note}`
+                        : `Decyzja w sprawie wniosku o randkę (28.12): WYRAŻAM ZGODĘ! Do zobaczenia!`;
+
+                    launchConfetti();
+                } else if (decision === 'WYRAŻAM ZGODĘ WARUNKOWĄ') {
+                    summaryHeadline.textContent = 'Odpowiedź zarejestrowana!';
+                    summaryStamp.textContent = 'ZGODA WARUNKOWA';
+                    summaryStamp.className = 'self-start sm:self-center border-2 border-gold text-[#826629] bg-gold/10 rounded-lg px-3.5 py-1.5 font-bold text-xs tracking-[0.18em] uppercase stamp-animated';
+                    summaryCard.className = 'rounded-xl p-4 sm:p-5 border border-gold/40 bg-[#FBF8F0] text-sm space-y-2 mb-5';
+                    summaryDecisionText.className = 'font-bold text-[#826629]';
+                    summaryNoteLabel.textContent = 'Uwagi / miejsce: ';
+
+                    currentReplyMessage = note
+                        ? `Decyzja w sprawie wniosku o randkę (28.12): WYRAŻAM ZGODĘ WARUNKOWĄ. Uwagi/miejsce: ${note}`
+                        : `Decyzja w sprawie wniosku o randkę (28.12): WYRAŻAM ZGODĘ WARUNKOWĄ.`;
+                } else {
+                    summaryHeadline.textContent = 'Odpowiedź zarejestrowana';
+                    summaryStamp.textContent = 'ODPOWIEDŹ ZAREJESTROWANA';
+                    summaryStamp.className = 'self-start sm:self-center border-2 border-stampRed text-stampRed bg-stampRed/5 rounded-lg px-3.5 py-1.5 font-bold text-[11px] tracking-[0.14em] uppercase stamp-animated';
+                    summaryCard.className = 'rounded-xl p-4 sm:p-5 border border-stampRed/30 bg-[#FDF3F3] text-sm space-y-2 mb-5';
+                    summaryDecisionText.className = 'font-bold text-stampRed';
+                    summaryNoteLabel.textContent = 'Uzasadnienie decyzji: ';
+
+                    currentReplyMessage = note
+                        ? `Decyzja w sprawie wniosku o randkę (28.12): ODMAWIAM. Uzasadnienie: ${note}`
+                        : `Decyzja w sprawie wniosku o randkę (28.12): ODMAWIAM.`;
+                }
+
+                if (note) {
+                    summaryNoteText.textContent = note;
+                    summaryNoteRow.classList.remove('hidden');
+                } else {
+                    summaryNoteRow.classList.add('hidden');
+                }
+
+                // Płynne przewinięcie do podsumowania na telefonie
+                summary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            // Przycisk "Zmień decyzję"
+            resetBtn.addEventListener('click', () => {
+                summary.classList.add('hidden');
+                form.classList.remove('hidden');
+            });
+
+            // Kopiowanie tekstu do schowka (kompatybilne z iFrame / telefonami)
+            copyBtn.addEventListener('click', () => {
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = currentReplyMessage;
+                tempTextarea.setAttribute('readonly', '');
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.left = '-9999px';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+                tempTextarea.setSelectionRange(0, 99999);
+
+                try {
+                    document.execCommand('copy');
+                    copyBtnText.textContent = 'Skopiowano!';
+                    copyFeedback.classList.remove('hidden');
+                } catch (err) {
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(currentReplyMessage).then(() => {
+                            copyBtnText.textContent = 'Skopiowano!';
+                            copyFeedback.classList.remove('hidden');
+                        });
+                    }
+                } finally {
+                    document.body.removeChild(tempTextarea);
+                }
+            });
+
+            // Subtelna animacja konfetti na canvasie
+            function launchConfetti() {
+                const canvas = document.getElementById('confetti-canvas');
+                const ctx = canvas.getContext('2d');
+
+                function resizeCanvas() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                }
+                resizeCanvas();
+
+                const colors = ['#9E7E38', '#0F243D', '#1E6049', '#D4AF37', '#E6C280'];
+                const particles = [];
+                const particleCount = 75;
+
+                for (let i = 0; i < particleCount; i++) {
+                    particles.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height * 0.25 - 60,
+                        r: Math.random() * 5 + 3,
+                        d: Math.random() * particleCount,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        tilt: Math.random() * 10 - 10,
+                        tiltAngle: 0,
+                        tiltAngleIncrement: Math.random() * 0.07 + 0.03,
+                        speedY: Math.random() * 2.2 + 1.8,
+                        speedX: Math.random() * 1.6 - 0.8,
+                        opacity: 1
+                    });
+                }
+
+                let frame = 0;
+                const maxFrames = 170;
+
+                function draw() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    frame++;
+
+                    particles.forEach((p) => {
+                        p.tiltAngle += p.tiltAngleIncrement;
+                        p.y += p.speedY;
+                        p.x += p.speedX + Math.sin(p.tiltAngle) * 0.6;
+                        p.tilt = Math.sin(p.tiltAngle) * 12;
+
+                        if (frame > maxFrames - 50) {
+                            p.opacity = Math.max(0, (maxFrames - frame) / 50);
+                        }
+
+                        ctx.save();
+                        ctx.globalAlpha = p.opacity;
+                        ctx.beginPath();
+                        ctx.lineWidth = p.r;
+                        ctx.strokeStyle = p.color;
+                        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+
+                    if (frame < maxFrames) {
+                        requestAnimationFrame(draw);
+                    } else {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    }
+                }
+
+                requestAnimationFrame(draw);
+            }
+        })();
+    </script>
+</body>
+</html>
